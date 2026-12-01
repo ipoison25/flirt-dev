@@ -4,12 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>💐 باقة ورد من الكود</title>
-    <meta name="description" content="باقة ليليوم وبيوني وروز أحمر ودوار شمس تتفتح من الكود.">
+    <title>💗 باقة ليليوم وردية</title>
+    <meta name="description" content="باقة ليليوم وردية ثلاثية الأبعاد تتفتح من الكود.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@500;700&family=Fira+Code:wght@500&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@500;700&family=Fira+Code:wght@500&family=Tajawal:wght@500;800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
@@ -24,26 +24,26 @@
     <div class="trigger-overlay" id="triggerOverlay">
         <div class="glass-card">
             <div class="card-glow"></div>
-            <div class="rose-icon">💐</div>
-            <h2 class="title">Love.css</h2>
-            <div class="loading-bar-container">
-                <div class="loading-bar" id="loadingBar"></div>
-            </div>
-            <p class="status-text" id="statusText">جاهز للترجمة البرمجية...</p>
-            <button class="start-button" id="startButton" disabled>
-                <span class="btn-text">اضغط لتتفتح</span>
-                <span class="btn-shine"></span>
+
+            <!-- التحميل = ليليوم 3D تنمو: بذرة ← برعم أخضر ← ساق وأوراق ← برعم وردي ← تتفتح -->
+            <button class="grow-lily" id="growLily" type="button" disabled aria-label="اضغطي على الوردة">
+                <canvas id="lilyCanvas" class="lily-canvas"></canvas>
             </button>
+
+            <div class="stage-dots" id="stageDots" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <p class="status-text" id="statusText">نجهز التربة...</p>
         </div>
     </div>
 
     <div class="scene">
-        <!-- باقة 3D: ليليوم، دوار الشمس، روز أحمر، بيوني — تُبنى بـ Three.js في script.js -->
+        <!-- باقة ليليوم 3D — تُبنى بـ Three.js في script.js -->
         <canvas id="bouquetCanvas"></canvas>
     </div>
 
-    <div class="end-text" id="endText" dir="ltr">
-        <p class="tagline" id="tagline">i wrote this code for you</p>
+    <div class="end-text" id="endText" dir="rtl">
+        <p class="tagline" id="tagline">هذا الورد عشانك قاعدة تذاكري 💗</p>
     </div>
 
     <div class="lyrics-panel" id="lyricsPanel" dir="ltr">
