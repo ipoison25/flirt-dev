@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
 
     const triggerOverlay = document.getElementById('triggerOverlay');
-    const growLily = document.getElementById('growLily');
+    const growFlower = document.getElementById('growFlower');
     const stageDots = document.querySelectorAll('#stageDots span');
     const statusText = document.getElementById('statusText');
     const ambientLight = document.getElementById('ambientLight');
@@ -117,27 +117,27 @@ document.addEventListener('DOMContentLoaded', () => {
     lyricsNextEl.textContent = LYRICS[0];
 
     // ---------------------------------------------------------------
-    // صفحة التحميل: مراحل نمو الليليوم
+    // صفحة التحميل: مراحل نمو التيوليب
     // ---------------------------------------------------------------
 
-    // at = متى تبدأ المرحلة (بالملي ثانية) — الليليوم 3D تمشي على نفس التوقيت
+    // at = متى تبدأ المرحلة (بالملي ثانية) — التيوليب 3D تمشي على نفس التوقيت
     const GROWTH_STAGES = [
-        { at: 200, text: 'زرعنا بذرة ليليوم... 🌱' },
+        { at: 200, text: 'زرعنا بصلة تيوليب... 🌱' },
         { at: 1400, text: 'طلع أول برعم أخضر' },
         { at: 2600, text: 'الساق تطول والأوراق تكبر...' },
-        { at: 3900, text: 'صار فيه برعم وردي 🌷' },
-        { at: 5200, text: 'تفتحت الليليوم! 🌸' },
+        { at: 3900, text: 'صار فيه برعم أزرق 💙' },
+        { at: 5200, text: 'تفتحت التيوليب! 🌷' },
     ];
     const GROWTH_READY_AT = 6900;
 
-    let lily3D = null;
+    let tulip3D = null;
 
     function startGrowthLoader() {
-        lily3D = createGrowingLily3D(
-            document.getElementById('lilyCanvas'),
+        tulip3D = createGrowingTulip3D(
+            document.getElementById('flowerCanvas'),
             GROWTH_STAGES.map((s) => s.at / 1000)
         );
-        lily3D.start();
+        tulip3D.start();
 
         GROWTH_STAGES.forEach((stage, i) => {
             setTimeout(() => {
@@ -147,9 +147,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         setTimeout(() => {
-            growLily.disabled = false;
-            growLily.classList.add('ready');
-            statusText.textContent = 'اضغطي على الوردة 💗';
+            growFlower.disabled = false;
+            growFlower.classList.add('ready');
+            statusText.textContent = 'اضغطي على الوردة 💙';
             statusText.classList.add('hint');
         }, GROWTH_READY_AT);
     }
@@ -175,21 +175,21 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 2600);
     }
 
-    growLily.addEventListener('click', () => {
-        growLily.disabled = true;
-        growLily.classList.add('chosen');
+    growFlower.addEventListener('click', () => {
+        growFlower.disabled = true;
+        growFlower.classList.add('chosen');
         bgMusic.play().catch(() => {});
         setTimeout(() => triggerOverlay.classList.add('fade-out'), 450);
         setTimeout(startAnimationSequence, 950);
-        // بعد ما تختفي صفحة التحميل نوقف رسم الليليوم الصغيرة
-        setTimeout(() => lily3D && lily3D.dispose(), 1900);
+        // بعد ما تختفي صفحة التحميل نوقف رسم التيوليب الصغيرة
+        setTimeout(() => tulip3D && tulip3D.dispose(), 1900);
     }, { once: true });
 
     startGrowthLoader();
 });
 
 
-function createLilyKit() {
+function createFlowerKit() {
     const UP = new THREE.Vector3(0, 1, 0);
     const GOLDEN = 2.39996323;
     const rand = (a, b) => a + Math.random() * (b - a);
@@ -284,23 +284,29 @@ function createLilyKit() {
         });
     }
 
-    const std = (opts) => new THREE.MeshStandardMaterial(Object.assign({
-        side: THREE.DoubleSide, roughness: 0.6, metalness: 0,
-    }, opts));
+    const std = (opts) => {
+        const m = new THREE.MeshStandardMaterial(Object.assign({
+            side: THREE.DoubleSide, roughness: 0.6, metalness: 0,
+        }, opts));
+        // r128 ما يحوّل ألوان hex لحالها، وبدون التحويل البرغندي يطلع وردي
+        m.color.convertSRGBToLinear();
+        m.emissive.convertSRGBToLinear();
+        return m;
+    };
 
     const MAT = {
-        // ليليوم وردي فاتح
-        lily: std({ map: petalTexture([[0, '#c2185b'], [0.25, '#ff5fa2'], [0.55, '#ffb3d4'], [0.85, '#ffe4f0'], [1, '#fff5fa']], { veins: 0.05, spots: 70, spotColor: 'rgba(170,10,80,0.8)', stripe: 'rgba(255,255,255,0.55)' }), roughness: 0.45 }),
-        // ليليوم هوت بينك
-        lilyHot: std({ map: petalTexture([[0, '#8e0b45'], [0.25, '#e91e7a'], [0.55, '#ff4fa3'], [0.85, '#ff8cc4'], [1, '#ffb3d9']], { veins: 0.06, spots: 70, spotColor: 'rgba(110,0,50,0.85)', stripe: 'rgba(255,220,240,0.5)' }), roughness: 0.45 }),
+        // تيوليب بيبي بلو (درجتين قريبات)
+        tulip: std({ map: petalTexture([[0, '#d9ecc9'], [0.14, '#86cdf2'], [0.5, '#5db8ec'], [0.85, '#7fcaf3'], [1, '#b5e2fa']], { veins: 0.05, stripe: 'rgba(255,255,255,0.22)' }), roughness: 0.5 }),
+        tulipLight: std({ map: petalTexture([[0, '#e2f0d4'], [0.14, '#a2d9f6'], [0.5, '#7fc9f1'], [0.85, '#9cd7f6'], [1, '#cbebfc']], { veins: 0.05, stripe: 'rgba(255,255,255,0.25)' }), roughness: 0.5 }),
+        babysBreath: std({ color: 0xffffff, roughness: 0.8, emissive: 0xff9db8, emissiveIntensity: 0.06 }),
+        twig: std({ color: 0x9dbb86, roughness: 0.8 }),
         leaf: std({ map: petalTexture([[0, '#0e3d1a'], [0.5, '#1f6b33'], [1, '#2e8a45']], { veins: 0.12, midrib: 'rgba(170,230,160,0.35)' }), roughness: 0.55 }),
-        stem: std({ color: 0x1f5e2c, roughness: 0.7 }),
-        filament: std({ color: 0xffe0ef, roughness: 0.5 }),
-        anther: std({ color: 0xa8461a, roughness: 0.8 }),
-        pistil: std({ color: 0x9cc96a, roughness: 0.5 }),
-        paperOuter: std({ map: paperTexture('#ff4fa3', 'rgba(255,255,255,0.25)', 'rgba(140,0,60,0.25)'), roughness: 0.8 }),
-        paperInner: std({ map: paperTexture('#ffd6e8', 'rgba(255,255,255,0.4)', 'rgba(200,60,120,0.18)'), roughness: 0.9 }),
-        ribbon: std({ color: 0xff1493, roughness: 0.3, metalness: 0.15 }),
+        stem: std({ color: 0x4f8f4a, roughness: 0.7 }),
+        anther: std({ color: 0x3a2a3f, roughness: 0.8 }),
+        pistil: std({ color: 0xc4dd8e, roughness: 0.5 }),
+        paperOuter: std({ map: paperTexture('#6f1530', 'rgba(255,190,200,0.22)', 'rgba(40,0,12,0.35)'), roughness: 0.8 }),
+        paperInner: std({ map: paperTexture('#f3dcd6', 'rgba(255,255,255,0.4)', 'rgba(130,40,60,0.18)'), roughness: 0.9 }),
+        ribbon: std({ color: 0x74142f, roughness: 0.3, metalness: 0.15 }),
     };
 
     // ---------- شكل البتلة ----------
@@ -308,7 +314,7 @@ function createLilyKit() {
     function petalGeometry(o) {
         const {
             length = 1, width = 0.5, shape = 'round', segU = 8, segV = 12,
-            cup = 0.3, bend = 0, reflex = 0, ruffle = 0, ruffleFreq = 6, seed = 0,
+            cup = 0.3, belly = 0, bend = 0, reflex = 0, ruffle = 0, ruffleFreq = 6, seed = 0,
         } = o;
 
         const pos = [], uv = [], idx = [];
@@ -317,6 +323,7 @@ function createLilyKit() {
             let w;
             if (shape === 'round') w = width * Math.pow(Math.sin(Math.PI * (0.1 + 0.9 * v)), 0.45) * (0.3 + 0.7 * v);
             else if (shape === 'pointed') w = width * Math.pow(Math.sin(Math.PI * v), 0.9) * (1 - 0.25 * v);
+            else if (shape === 'tulip') w = width * Math.max(Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(v, 0.85))), 0.6), v < 0.5 ? 0.35 : 0);
             else w = width * Math.pow(Math.sin(Math.PI * v), 0.6);
             // عرض صغير جداً عند القاعدة بدل الصفر — يمنع ظل أسود غلط عند منبت الورقة
             if (v < 0.5) w = Math.max(w, width * 0.08);
@@ -326,6 +333,7 @@ function createLilyKit() {
                 const x = u * w;
                 const y = v * length;
                 const z = cup * u * u * w
+                    - belly * Math.sin(Math.PI * Math.pow(v, 0.8)) * length
                     + bend * v * v * length
                     - reflex * Math.pow(v, 3) * length
                     + ruffle * Math.sin(u * ruffleFreq + seed + v * 3) * v * v * width * 0.3;
@@ -376,67 +384,138 @@ function createLilyKit() {
         return { head: new THREE.Group(), anims: [], start: 0, done: false };
     }
 
-    function buildLily(s, mat) {
+    // التيوليب: ٦ بتلات مقوّسة على شكل كأس (٣ خارجية و٣ داخلية)
+    function buildTulip(s, mat) {
         const f = newFlower();
+        f.budScale = 0.55;
+        const openness = rand(0.1, 0.2);
         for (let k = 0; k < 6; k++) {
             const inner = k % 2;
             addPetal(f, mat, {
-                shape: 'pointed', length: s * (1.45 - inner * 0.08), width: s * (0.42 - inner * 0.06),
-                cup: 0.35, reflex: 0.6, ruffle: 0.12, ruffleFreq: 9, seed: rand(0, 6),
+                shape: 'tulip', length: s * (1.42 + inner * 0.05), width: s * 0.47,
+                cup: 0.62, belly: 0.27 - inner * 0.03, ruffle: 0.06, ruffleFreq: 4, seed: rand(0, 6),
+                segU: 10, segV: 16,
             }, {
-                angle: k * Math.PI / 3, open: 1.0 - inner * 0.08, closed: 0.1,
-                delay: k * 0.06, dur: 1.6,
+                angle: k * Math.PI / 3 + rand(-0.05, 0.05), r: s * (0.06 - inner * 0.03),
+                open: openness - inner * 0.04, closed: -0.04,
+                delay: k * 0.05, dur: 1.6,
             });
         }
 
-        const filGeo = new THREE.CylinderGeometry(s * 0.012, s * 0.016, s * 0.95, 6);
-        filGeo.translate(0, s * 0.475, 0);
-        const antherGeo = new THREE.SphereGeometry(s * 0.05, 10, 8);
+        // قلب الوردة (يبان من فوق)
+        const pistil = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.06, s * 0.05, s * 0.5, 8), MAT.pistil);
+        pistil.position.y = s * 0.27;
+        f.head.add(pistil);
+        const antherGeo = new THREE.SphereGeometry(s * 0.045, 8, 6);
         for (let k = 0; k < 6; k++) {
-            const holder = new THREE.Group();
-            holder.rotation.y = k * Math.PI / 3 + Math.PI / 6 + rand(-0.15, 0.15);
-            const stamen = new THREE.Group();
-            stamen.add(new THREE.Mesh(filGeo, MAT.filament));
+            const a = k * Math.PI / 3;
             const anther = new THREE.Mesh(antherGeo, MAT.anther);
-            anther.position.y = s * 0.96;
-            anther.scale.set(0.6, 0.5, 1.9);
-            stamen.add(anther);
-            stamen.rotation.x = -rand(0.3, 0.45);
-            holder.add(stamen);
-            f.head.add(holder);
-            addGrow(f, stamen, 0.5 + k * 0.05, 1.2);
+            anther.position.set(Math.cos(a) * s * 0.15, s * 0.5, Math.sin(a) * s * 0.15);
+            anther.scale.y = 2.2;
+            f.head.add(anther);
+        }
+        return f;
+    }
+
+    // زهرة جيبسوفيلا وحدة: طبقات بتلات صغيرة، نصف قطرها ١
+    function floretGeometry() {
+        const pos = [], idx = [];
+        [[7, 1, 0.15, 0], [6, 0.78, 0.5, 0.4], [4, 0.45, 0.75, 0.9]].forEach(([n, len, lift, off]) => {
+            for (let k = 0; k < n; k++) {
+                const a = off + k * Math.PI * 2 / n;
+                const c = Math.cos(a), d = Math.sin(a), b = pos.length / 3, hw = len * 0.42;
+                const put = (r, side, y) => pos.push(c * r - d * side, y, d * r + c * side);
+                put(0, 0, 0);
+                put(len * 0.65, -hw, lift * 0.75);
+                put(len * 0.7, 0, lift * 0.55);
+                put(len * 0.65, hw, lift * 0.75);
+                put(len, -hw * 0.5, lift);
+                put(len, hw * 0.5, lift);
+                idx.push(b, b + 2, b + 1, b, b + 3, b + 2, b + 1, b + 2, b + 4, b + 2, b + 5, b + 4, b + 2, b + 3, b + 5);
+            }
+        });
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.setIndex(idx);
+        g.computeVertexNormals();
+        return g;
+    }
+
+    // ألوان الجيبسوفيلا — غيّرها من هنا
+    const BABYS_BREATH_COLORS = ['#ffc4d3', '#ff9db8', '#f77fa3', '#e0557f']
+        .map((c) => new THREE.Color(c).convertSRGBToLinear());
+    const floretColor = () => BABYS_BREATH_COLORS[Math.floor(Math.random() * BABYS_BREATH_COLORS.length)];
+
+    const FLORET = floretGeometry();
+    const TWIG = new THREE.CylinderGeometry(0.7, 1, 1, 5);
+    TWIG.translate(0, 0.5, 0);
+
+    // غصن جيبسوفيلا على محور +Y: ساق رفيعة تتفرع وتنتهي بزهور ملونة
+    function buildBabysBreath(length, spread) {
+        const twigs = [], blooms = [];
+        const twig = (from, to, r) => twigs.push([from, to, r]);
+        const top = new THREE.Vector3(0, length * 0.62, 0);
+        twig(new THREE.Vector3(), top, 0.022);
+
+        const branches = 7;
+        for (let i = 0; i < branches; i++) {
+            const a = i * GOLDEN + rand(-0.2, 0.2);
+            const from = new THREE.Vector3(0, length * rand(0.42, 0.62), 0);
+            const r = spread * Math.sqrt((i + 0.4) / branches) * 0.7;
+            const fork = new THREE.Vector3(Math.cos(a) * r, length * rand(0.72, 0.86), Math.sin(a) * r);
+            twig(from, fork, 0.013);
+            for (let j = 0; j < 7; j++) {
+                const b = a + j * GOLDEN;
+                const q = spread * rand(0.12, 0.42);
+                const end = new THREE.Vector3(fork.x + Math.cos(b) * q, length * rand(0.86, 1.06), fork.z + Math.sin(b) * q);
+                twig(fork, end, 0.008);
+                blooms.push([end, end.clone().sub(fork).normalize()]);
+            }
         }
 
-        const pistil = new THREE.Group();
-        const pGeo = new THREE.CylinderGeometry(s * 0.018, s * 0.025, s * 1.05, 6);
-        pGeo.translate(0, s * 0.525, 0);
-        pistil.add(new THREE.Mesh(pGeo, MAT.pistil));
-        const tip = new THREE.Mesh(new THREE.SphereGeometry(s * 0.045, 10, 8), MAT.pistil);
-        tip.position.y = s * 1.06;
-        pistil.add(tip);
-        pistil.rotation.x = -0.08;
-        f.head.add(pistil);
-        addGrow(f, pistil, 0.55, 1.2);
-        return f;
+        const group = new THREE.Group();
+        const dummy = new THREE.Object3D();
+        const twigMesh = new THREE.InstancedMesh(TWIG, MAT.twig, twigs.length);
+        twigs.forEach(([from, to, r], i) => {
+            const d = to.clone().sub(from), len = d.length();
+            dummy.position.copy(from);
+            dummy.quaternion.setFromUnitVectors(UP, d.normalize());
+            dummy.scale.set(r, len, r);
+            dummy.updateMatrix();
+            twigMesh.setMatrixAt(i, dummy.matrix);
+        });
+        const bloomMesh = new THREE.InstancedMesh(FLORET, MAT.babysBreath, blooms.length);
+        blooms.forEach(([p, d], i) => {
+            dummy.position.copy(p);
+            dummy.quaternion.setFromUnitVectors(UP, d);
+            dummy.rotateY(rand(0, 6));
+            dummy.scale.setScalar(rand(0.075, 0.125));
+            dummy.updateMatrix();
+            bloomMesh.setMatrixAt(i, dummy.matrix);
+            bloomMesh.setColorAt(i, floretColor());
+        });
+        // حدود الـ InstancedMesh ما تنحسب صح في r128، فنوقف الـ culling
+        twigMesh.frustumCulled = bloomMesh.frustumCulled = false;
+        group.add(twigMesh, bloomMesh);
+        return group;
     }
 
     return {
         UP, GOLDEN, rand, clamp01, easeOutCubic, easeOutBack,
-        canvasTexture, petalTexture, std, MAT, petalGeometry,
-        addPetal, addGrow, newFlower, buildLily,
+        petalTexture, std, MAT, petalGeometry, buildTulip, buildBabysBreath, FLORET, floretColor,
     };
 }
 
 
 function createBouquet3D(canvas) {
-    const { UP, rand, clamp01, easeOutCubic, easeOutBack, MAT, petalGeometry, buildLily } = createLilyKit();
+    const { UP, rand, clamp01, easeOutCubic, easeOutBack, MAT, petalGeometry, buildTulip, buildBabysBreath, FLORET, floretColor } = createFlowerKit();
 
     // ---------- المشهد ----------
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.0;
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
@@ -452,11 +531,11 @@ function createBouquet3D(canvas) {
     controls.maxPolarAngle = 1.95;
     controls.autoRotateSpeed = 1.1;
 
-    scene.add(new THREE.HemisphereLight(0xfff0f6, 0x8a2050, 0.8));
+    scene.add(new THREE.HemisphereLight(0xfffaf5, 0x8d8088, 0.8));
     const key = new THREE.DirectionalLight(0xfff1e0, 1.5);
     key.position.set(5, 10, 8);
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0xff9ec0, 0.7);
+    const rim = new THREE.DirectionalLight(0xdfeaff, 0.7);
     rim.position.set(-7, 4, -6);
     scene.add(rim);
     const fill = new THREE.PointLight(0xffd6a0, 0.6, 40);
@@ -480,37 +559,27 @@ function createBouquet3D(canvas) {
         camera.updateProjectionMatrix();
     }
 
-    // كل الباقة ليليوم: وردي فاتح وهوت بينك بالتناوب
-    const BUILDERS = {
-        lily: (s) => buildLily(s, MAT.lily),
-        lilyHot: (s) => buildLily(s, MAT.lilyHot),
-    };
-    const SIZES = { lily: 1.05, lilyHot: 1.05 };
-
     // ---------- ترتيب الباقة ----------
     // tilt = ميلان الوردة عن الوسط، az = الزاوية حول الباقة، R = بُعدها عن نقطة الربط
-    const LAYOUT = [
-        { type: 'lilyHot', tilt: 0, az: 0, R: 6.3, ring: 0 },
-    ];
-    for (let i = 0; i < 6; i++) {
-        LAYOUT.push({ type: i % 2 ? 'lilyHot' : 'lily', tilt: 0.42, az: i * Math.PI / 3 + 0.3, R: 6.0, ring: 1 });
-    }
-    for (let i = 0; i < 8; i++) {
-        LAYOUT.push({ type: i % 2 ? 'lily' : 'lilyHot', tilt: 0.86, az: i * Math.PI / 4 + 0.1, R: 5.6, ring: 2 });
-    }
+    const LAYOUT = [{ tilt: 0, az: 0, R: 5.9, ring: 0 }];
+    [[6, 0.3, 5.8], [10, 0.56, 5.6], [12, 0.8, 5.25]].forEach(([n, tilt, R], ring) => {
+        for (let i = 0; i < n; i++) {
+            LAYOUT.push({ tilt, az: (i + ring * 0.4) * Math.PI * 2 / n, R: R + (i % 2 ? 0.15 : -0.15), ring: ring + 1 });
+        }
+    });
 
     const bouquet = new THREE.Group();
     scene.add(bouquet);
     const flowers = [];
     const extras = [];
 
-    LAYOUT.forEach((L) => {
-        const tilt = L.tilt + (L.tilt ? rand(-0.05, 0.05) : 0);
-        const az = L.az + rand(-0.06, 0.06);
+    LAYOUT.forEach((L, n) => {
+        const tilt = L.tilt + (L.tilt ? rand(-0.03, 0.03) : 0);
+        const az = L.az + rand(-0.05, 0.05);
         const dir = new THREE.Vector3(Math.sin(tilt) * Math.cos(az), Math.cos(tilt), Math.sin(tilt) * Math.sin(az));
         const headPos = dir.clone().multiplyScalar(L.R);
 
-        const f = BUILDERS[L.type](SIZES[L.type] * rand(0.92, 1.06));
+        const f = buildTulip(rand(1.0, 1.14), n % 3 ? MAT.tulip : MAT.tulipLight);
         f.head.position.copy(headPos);
         f.head.quaternion.setFromUnitVectors(UP, dir);
         f.head.rotateY(rand(0, Math.PI * 2));
@@ -525,7 +594,7 @@ function createBouquet3D(canvas) {
             new THREE.Vector3(bx, -4.3, bz),
             new THREE.Vector3(bx * 0.6, -1.6, bz * 0.6),
             new THREE.Vector3(bx * 0.3, 0, bz * 0.3),
-            dir.clone().multiplyScalar(L.R * 0.5),
+            new THREE.Vector3(dir.x * 0.72, dir.y, dir.z * 0.72).multiplyScalar(L.R * 0.5), // أقرب للوسط عشان ما تخترق الورق
             headPos.clone().addScaledVector(dir, -0.6),
             headPos.clone().addScaledVector(dir, 0.04), // الساق تدخل في قاعدة الوردة
         ]);
@@ -538,8 +607,26 @@ function createBouquet3D(canvas) {
         bouquet.add(base);
     });
 
-    // أوراق خضراء: تطلع من داخل الورق عند الحافة، في الفراغات بين الليليوم،
-    // وميلانها أقل من ميلان الورق عشان ما تخترقه.
+    // أغصان الجيبسوفيلا: تعبي الفراغات بين التيوليب وتطلع من داخل الورق
+    [[4, 0.15, 6.4], [9, 0.43, 6.3], [14, 0.68, 6.1], [14, 0.72, 5.2], [18, 0.86, 5.75]].forEach(([n, tilt, R], ring) => {
+        for (let i = 0; i < n; i++) {
+            const az = (i + 0.5 * (ring % 2)) * Math.PI * 2 / n + rand(-0.08, 0.08);
+            const tl = tilt + rand(-0.03, 0.03);
+            const tip = new THREE.Vector3(Math.sin(tl) * Math.cos(az), Math.cos(tl), Math.sin(tl) * Math.sin(az)).multiplyScalar(R + rand(-0.2, 0.2));
+            // المنبت أقرب للوسط من الطرف عشان الساق ما تخترق الورق
+            const bt = tl * 0.8;
+            const from = new THREE.Vector3(Math.sin(bt) * Math.cos(az), Math.cos(bt), Math.sin(bt) * Math.sin(az)).multiplyScalar(3);
+            const axis = tip.clone().sub(from);
+            const sprig = buildBabysBreath(axis.length(), 0.95);
+            sprig.position.copy(from);
+            sprig.quaternion.setFromUnitVectors(UP, axis.normalize());
+            sprig.scale.setScalar(0.001);
+            bouquet.add(sprig);
+            extras.push({ obj: sprig, delay: 1.3 + ring * 0.3 + rand(0, 0.4), dur: 1.5 });
+        }
+    });
+
+    // أوراق خضراء: تطلع من داخل الورق عند الحافة، وميلانها أقل من ميلان الورق عشان ما تخترقه.
     for (let k = 0; k < 8; k++) {
         const az = k * Math.PI / 4 + 0.1 + Math.PI / 8 + rand(-0.06, 0.06);
         const tilt = rand(0.62, 0.78);
@@ -619,10 +706,18 @@ function createBouquet3D(canvas) {
     extras.push({ obj: ribbon, delay: 0.6, dur: 1.0 });
 
     // ---------- بتلات تتساقط (3D) ----------
-    const fallGeo = petalGeometry({ shape: 'pointed', length: 0.5, width: 0.16, cup: 0.3, reflex: 0.2, segU: 4, segV: 5 });
+    const fallGeo = petalGeometry({ shape: 'tulip', length: 0.46, width: 0.17, cup: 0.5, belly: 0.15, segU: 4, segV: 6 });
     const falling = [];
     for (let i = 0; i < 26; i++) {
-        const mesh = new THREE.Mesh(fallGeo, i % 2 ? MAT.lilyHot : MAT.lily);
+        const isFloret = i % 3 === 0;
+        const mesh = isFloret
+            ? new THREE.Mesh(FLORET, MAT.babysBreath)
+            : new THREE.Mesh(fallGeo, i % 2 ? MAT.tulip : MAT.tulipLight);
+        if (isFloret) {
+            mesh.scale.setScalar(0.13);
+            mesh.material = MAT.babysBreath.clone();
+            mesh.material.color.copy(floretColor());
+        }
         mesh.visible = false;
         scene.add(mesh);
         falling.push({ mesh, vy: 0, phase: 0, spin: new THREE.Vector3() });
@@ -709,33 +804,33 @@ function createBouquet3D(canvas) {
 
 
 // ---------------------------------------------------------------
-// صفحة التحميل: ليليوم 3D تنمو في أصيص وردي
-// المراحل: بذرة ← برعم أخضر ← ساق وأوراق ← برعم (أخضر ثم وردي) ← تتفتح
+// صفحة التحميل: تيوليب 3D تنمو في أصيص برغندي
+// المراحل: بذرة ← برعم أخضر ← ساق وأوراق ← برعم (أخضر ثم أزرق) ← تتفتح
 // ---------------------------------------------------------------
-function createGrowingLily3D(canvas, stageTimes) {
-    const { UP, clamp01, easeOutBack, easeOutCubic, MAT, std, petalTexture, petalGeometry, buildLily } = createLilyKit();
+function createGrowingTulip3D(canvas, stageTimes) {
+    const { UP, clamp01, easeOutBack, easeOutCubic, MAT, std, petalTexture, petalGeometry, buildTulip } = createFlowerKit();
     const [T_SEED, T_SPROUT, T_STEM, T_BUD, T_BLOOM] = stageTimes;
 
     // أوراق أفتح من أوراق الباقة عشان تبين بالحجم الصغير
     const leafMat = std({ map: petalTexture([[0, '#2e7d32'], [0.5, '#43a047'], [1, '#7ccf7f']], { veins: 0.08, midrib: 'rgba(220,255,210,0.4)' }), roughness: 0.5, emissive: 0x2e7d32, emissiveIntensity: 0.45 });
-    const lilyMat = MAT.lilyHot;
+    const tulipMat = MAT.tulip;
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.0;
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
     camera.position.set(0, 4, 9.6);
     camera.lookAt(0, 1.6, 0);
 
-    scene.add(new THREE.HemisphereLight(0xfff0f6, 0x8a2050, 0.85));
+    scene.add(new THREE.HemisphereLight(0xfffaf5, 0x8d8088, 0.85));
     const key = new THREE.DirectionalLight(0xfff1e0, 1.5);
     key.position.set(4, 8, 7);
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0xff9ec0, 0.8);
+    const rim = new THREE.DirectionalLight(0xdfeaff, 0.8);
     rim.position.set(-6, 3, -5);
     scene.add(rim);
 
@@ -746,8 +841,8 @@ function createGrowingLily3D(canvas, stageTimes) {
     const potProfile = [
         [0, -1.25], [0.72, -1.25], [0.8, -1.15], [0.98, -0.1], [1.12, -0.05], [1.14, 0.12], [0.98, 0.14], [0.96, 0.02],
     ].map(([x, y]) => new THREE.Vector2(x, y));
-    plant.add(new THREE.Mesh(new THREE.LatheGeometry(potProfile, 48), std({ color: 0xff4fa3, roughness: 0.35, metalness: 0.05 })));
-    const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.96, 0.96, 0.06, 40), std({ color: 0x6b2a3f, roughness: 1 }));
+    plant.add(new THREE.Mesh(new THREE.LatheGeometry(potProfile, 48), std({ color: 0x7d1a36, roughness: 0.35, metalness: 0.05 })));
+    const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.96, 0.96, 0.06, 40), std({ color: 0x4a2a22, roughness: 1 }));
     soil.position.y = 0.0;
     plant.add(soil);
 
@@ -790,15 +885,14 @@ function createGrowingLily3D(canvas, stageTimes) {
     const stemLeaves = [0.18, 0.33, 0.48, 0.62].map((t, k) =>
         leafOn(curve.getPointAt(t), 0.4 + k * 2.2, 1.0 - k * 0.1, 0.14, 0.75));
 
-    // 4 و 5) رأس الليليوم: يبدأ برعم مقفل ثم يتفتح
-    const lily = buildLily(1.0, lilyMat);
-    lily.budScale = 0.55;
-    lily.head.position.copy(curve.getPointAt(1));
-    lily.head.quaternion.setFromUnitVectors(UP, curve.getTangentAt(1).normalize());
-    lily.head.scale.setScalar(0.001);
-    plant.add(lily.head);
+    // 4 و 5) رأس التيوليب: يبدأ برعم مقفل ثم يتفتح
+    const tulip = buildTulip(1.0, tulipMat);
+    tulip.head.position.copy(curve.getPointAt(1));
+    tulip.head.quaternion.setFromUnitVectors(UP, curve.getTangentAt(1).normalize());
+    tulip.head.scale.setScalar(0.001);
+    plant.add(tulip.head);
 
-    const budGreen = new THREE.Color(0x4caf50);
+    const budGreen = new THREE.Color(0x9ad36a);
     const white = new THREE.Color(0xffffff);
 
     function resize() {
@@ -829,11 +923,11 @@ function createGrowingLily3D(canvas, stageTimes) {
 
         stemLeaves.forEach((leaf, k) => leaf.scale.setScalar(Math.max(0.001, grow(t, T_STEM + 0.4 + k * 0.25, 0.9))));
 
-        lily.head.scale.setScalar(Math.max(0.001, grow(t, T_BUD, 0.9)));
-        lilyMat.color.copy(budGreen).lerp(white, clamp01((t - T_BUD - 0.5) / 0.9));
+        tulip.head.scale.setScalar(Math.max(0.001, grow(t, T_BUD, 0.9)));
+        tulipMat.color.copy(budGreen).lerp(white, clamp01((t - T_BUD - 0.5) / 0.9));
 
         const local = t - T_BLOOM;
-        lily.anims.forEach((a) => a.apply(a.ease(clamp01((local - a.delay) / a.dur))));
+        tulip.anims.forEach((a) => a.apply(a.ease(clamp01((local - a.delay) / a.dur))));
 
         // تتمايل يمين ويسار عشان يبان إنها 3D
         plant.rotation.y = Math.sin(sec * 0.6) * 0.65;
